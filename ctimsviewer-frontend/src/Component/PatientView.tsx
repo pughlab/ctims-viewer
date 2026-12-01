@@ -84,6 +84,9 @@ const PatientView = (props: any) => {
 
     return (
         <div className="charts-tab-content">
+        {props.patient_ids && props.study_id ? (
+        <>
+        {
             <div className="patient-info-bar">
                 <div>
                     <span className="label">Patient ID:</span> {props.patient_ids}
@@ -104,6 +107,12 @@ const PatientView = (props: any) => {
                     </button>}
                 </div>
             </div>
+        }
+        </>
+        ) : (
+            <p>Please select a patient by clicking on the chart to see the trial matches of that patient.</p>
+        )}
+
             <div className="table-container">
                 <div className="table-toolbar">
                     <span className="p-input-icon-left">

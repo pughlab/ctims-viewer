@@ -1,4 +1,4 @@
-import React, {useEffect, useState} from "react";
+import React, {useCallback, useEffect, useState} from "react";
 import useAxios from "../service/useAxios";
 import useAxiosDb from "../service/useAxiosDb";
 import axios, { AxiosInstance } from "axios"; 
@@ -820,6 +820,14 @@ const UploadCsv = (props: any) => {
 
     const handleViewPlot = () => setShowPopup(true);
 
+    const handleChartBarClick = useCallback((patient: string, study: string) => {
+        if (study !== "N/A") {
+            setSelectedTab('patient');
+            setSelectedPatient(patient);
+            setSelectedPatientStudy(study);
+        }
+    }, []);
+
       useEffect(() => {
         console.log("Checked items:", checkedItems);
         getTrialArmIDs();
@@ -995,17 +1003,18 @@ const UploadCsv = (props: any) => {
                     selectedTab== 'patient' && <PatientView accessToken={props.accessToken} patient_ids={selectedPatient} study_id={selectedPatientStudy}></PatientView>
                 }
             </div>
-            { selectedTab === 'charts' && showPopup && <div className="plot-container">
-                {reactPlotlyData && !reactPlotlyChartLoading && React.createElement(chartComponents[selectedItem.toString()], {
-                data: reactPlotlyData,
-                study_id: "someStudyId",
-                onBarClick: (patient: string, study:string) => {
-                if(study!="N/A"){                
-                setSelectedTab('patient');
-                setSelectedPatient(patient);
-                setSelectedPatientStudy(study);}
-                }})}
-            </div>}
+            {showPopup && (
+                <div
+                    className="plot-container"
+                    style={{ display: selectedTab === 'charts' ? undefined : 'none' }}
+                >
+                    {reactPlotlyData && !reactPlotlyChartLoading && React.createElement(chartComponents[selectedItem.toString()], {
+                        data: reactPlotlyData,
+                        study_id: "someStudyId",
+                        onBarClick: handleChartBarClick,
+                    })}
+                </div>
+            )}
             <br />
             {uploadMessage && <p>{uploadMessage}</p> && selectedTab === 'table'}
             <br />
@@ -1017,7 +1026,7 @@ const UploadCsv = (props: any) => {
             <br />
             { selectedTab === 'table' && <div className="container" >
                 {!sendLoading && <div  className="right">
-                    {!sendLoading && <RightComponent accessToken={props.accessToken} onCheckboxChange={handleCheckboxChange} />}
+                    {!sendLoading && <RightComponent accessToken={props.accessToken} roles={props.roles} onCheckboxChange={handleCheckboxChange} />}
                 </div>}
             </div>}
             {createStatus && (!((createStatus as String).startsWith("Success")) ? 

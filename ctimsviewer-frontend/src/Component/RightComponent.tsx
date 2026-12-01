@@ -165,11 +165,18 @@ const RightComponent = (props: any) => {
   };
   const footer = `Total ${charts ? charts.length : 0} rows.`;
 
+  const roles = Array.isArray(props.roles) ? props.roles : [];
+  const hasMatchEngineRole = roles.includes('role_matchengine');
+
   return (
     <div>
       {groupTrialsError && <div>Error: Unable to fetch the Trials</div>}
       {charts.length > 0 && (
         <>
+        <div><span>
+          The table shows the list of Trials and the number of unique arms, patients and studies in each trial.
+        </span>
+        </div>
           <div className="table-toolbar">
             <span className="p-input-icon-left">
                 <i className="pi pi-search" />
@@ -199,18 +206,20 @@ const RightComponent = (props: any) => {
             <Column field="uniquepatients" header="Unique Patients" sortable/>
             <Column field="uniquestudyid" header="Unique Studies" sortable/>
             <Column field="username" header="Uploaded User Name" sortable/>
-            <Column
-              header="Delete"
-              body={(rowData) => (
-                <Button
-                  icon={<MdDelete />}
-                  severity="danger"
-                  size="small"
-                  onClick={() => handleDelete(rowData.trialcreated, rowData.trialid)}
-                  className="deleteButton"
-                />
-              )}
-            />
+            {hasMatchEngineRole && (
+              <Column
+                header="Delete"
+                body={(rowData) => (
+                  <Button
+                    icon={<MdDelete />}
+                    severity="danger"
+                    size="small"
+                    onClick={() => handleDelete(rowData.trialcreated, rowData.trialid)}
+                    className="deleteButton"
+                  />
+                )}
+              />
+            )}
           </DataTable>
         </>
       )}

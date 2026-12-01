@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect, useRef } from "react";
+import React, { useState, useMemo, useRef } from "react";
 import Plot from "react-plotly.js";
 import oncotreeMapping from "./oncotree_mapping_high.json";
 import oncotreeHighColors from "./oncotree_high_colors.json";
@@ -21,18 +21,23 @@ interface HeatmapChartProps {
 
 const HeatmapChart: React.FC<HeatmapChartProps> = ({ data, study_id, onBarClick }) => {
   
-  const trialArmNames = Array.from(new Set(data.map((item) => item.t)));
-  const patientIds = Array.from(new Set(data.map((item) => item.p)));
-  const patientIdsAsStrings = patientIds.map(String);
+  const trialArmNames = useMemo(
+    () => Array.from(new Set(data.map((item) => item.t))),
+    [data]
+  );
+  const patientIds = useMemo(
+    () => Array.from(new Set(data.map((item) => item.p))),
+    [data]
+  );
+  const patientIdsAsStrings = useMemo(
+    () => patientIds.map(String),
+    [patientIds]
+  );
   const [isSorted, setIsSorted] = useState(true);
 
   const [selectedOptions, setSelectedOptions] = useState<string[]>([]);
   const [selectedSortOption, setSelectedSortOption] = useState("trialId");
   const [selectedXAxisSortOption, setSelectedXAxisSortOption] = useState("matchCount");
-  const [sortedData, setSortedData] = useState({
-    trialArms: trialArmNames,
-    patients: patientIdsAsStrings,
-  });
   const plotRef = useRef<any>(null);
 
 
@@ -56,6 +61,15 @@ const HeatmapChart: React.FC<HeatmapChartProps> = ({ data, study_id, onBarClick 
       return acc;
     }, {} as Record<string, number>);
   }, [data, patientIdsAsStrings]);
+
+  const [sortedData, setSortedData] = useState(() => ({
+    trialArms: [...trialArmNames].sort(
+      (a, b) => patientCountByArm[a] - patientCountByArm[b]
+    ),
+    patients: [...patientIdsAsStrings].sort(
+      (a, b) => armCountByPatient[b] - armCountByPatient[a]
+    ),
+  }));
 
   // Root-level oncotree categories extracted from the mapping file.
   const oncoRootKeys = useMemo(() => Object.keys(oncotreeMapping).sort(), []);
@@ -172,12 +186,6 @@ const HeatmapChart: React.FC<HeatmapChartProps> = ({ data, study_id, onBarClick 
       patients.map((patientId) => trialPatientDataMap.get(trialArm)?.get(patientId) || "")
     );
   }, [sortedData, trialPatientDataMap]);
-
-  useEffect(() => {
-    // Sort by patient count on initial load to make it the default view.
-    sortDataByCount();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
 
   const sortDataByCount = () => {
     // Sort patients by the number of trial arms they are matched to, in descending order.
@@ -569,4 +577,4 @@ const HeatmapChart: React.FC<HeatmapChartProps> = ({ data, study_id, onBarClick 
   );
 };
 
-export default HeatmapChart;
+export default React.memo(HeatmapChart);
